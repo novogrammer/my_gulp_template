@@ -11,6 +11,8 @@ import autoprefixer from "gulp-autoprefixer";
 // see https://github.com/pugjs/pug
 import pug from "gulp-pug";
 import plumber from "gulp-plumber";
+// npm alias keeps notification updates separate from Jest's optional peer.
+import notifier from "node-notifier-v12";
 import beautify from "gulp-jsbeautifier";
 
 import through2 from "through2";
@@ -33,6 +35,22 @@ const sass = gulpSass(dartSass);
 function handleError(error) {
   console.error(error);
   process.stderr.write("\x07");
+  try {
+    notifier.notify(
+      {
+        title: "Gulp build error",
+        message: error.message || String(error),
+        sound: false,
+      },
+      (notificationError) => {
+        if (notificationError) {
+          console.error("Desktop notification failed:", notificationError);
+        }
+      },
+    );
+  } catch (notificationError) {
+    console.error("Desktop notification failed:", notificationError);
+  }
   this.emit("end");
 }
 
